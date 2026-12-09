@@ -42,5 +42,15 @@ resource "azurerm_dashboard_grafana" "dashboard_grafanas" {
       verification_skip_enabled = smtp.value.verification_skip_enabled
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
