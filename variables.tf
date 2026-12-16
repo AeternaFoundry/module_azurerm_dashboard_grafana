@@ -116,10 +116,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.dashboard_grafanas : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dashboard_grafanas : (
         v.auto_generated_domain_name_label_scope == null || (contains(["TenantReuse"], v.auto_generated_domain_name_label_scope))
       )
     ])
-    error_message = "must be one of: TenantReuse"
+    error_message = "must be one of: \"TenantReuse\""
   }
   validation {
     condition = alltrue([
@@ -159,7 +167,7 @@ EOT
         v.smtp == null || (contains(["MandatoryStartTLS", "NoStartTLS", "OpportunisticStartTLS"], v.smtp.start_tls_policy))
       )
     ])
-    error_message = "must be one of: MandatoryStartTLS, NoStartTLS, OpportunisticStartTLS"
+    error_message = "must be one of: \"MandatoryStartTLS\", \"NoStartTLS\", \"OpportunisticStartTLS\""
   }
   validation {
     condition = alltrue([
@@ -175,7 +183,15 @@ EOT
         v.identity == null || (contains(["UserAssigned", "SystemAssigned"], v.identity.type))
       )
     ])
-    error_message = "must be one of: UserAssigned, SystemAssigned"
+    error_message = "must be one of: \"UserAssigned\", \"SystemAssigned\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dashboard_grafanas : (
+        v.identity == null || (v.identity.identity_ids == null || (alltrue([for x in v.identity.identity_ids : can(regex("^(/[^/]+/[^/]+)+$", x))])))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -183,7 +199,7 @@ EOT
         contains(["12", "13"], v.grafana_major_version)
       )
     ])
-    error_message = "must be one of: 12, 13"
+    error_message = "must be one of: \"12\", \"13\""
   }
   validation {
     condition = alltrue([
@@ -191,7 +207,7 @@ EOT
         v.sku == null || (contains(["Standard"], v.sku))
       )
     ])
-    error_message = "must be one of: Standard"
+    error_message = "must be one of: \"Standard\""
   }
   validation {
     condition = alltrue([
@@ -199,7 +215,7 @@ EOT
         v.sku_size == null || (contains(["X1", "X2"], v.sku_size))
       )
     ])
-    error_message = "must be one of: X1, X2"
+    error_message = "must be one of: \"X1\", \"X2\""
   }
   validation {
     condition = alltrue([
@@ -209,6 +225,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
